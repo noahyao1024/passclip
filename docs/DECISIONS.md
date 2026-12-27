@@ -261,3 +261,11 @@ Apple's Add to Apple Wallet guidelines (checked 2026-10-03): use only Apple's ba
 - **passkit-generator stays at 3.6.1.** 3.7.0 doesn't fix joi and changes how pass.json is checked (`relevantDate`, `DateInformation.date`), so it belongs in its own change.
 - **Result.** `npm audit` reports no advisories, dev tools included. The signing tests and `npm run smoke:signing` pass, and the production build bundles joi 17.13.9.
 - **Lockfile.** Written with npm 10, the npm that comes with Node 22 and CI. npm 11 (Node 24) adds `libc` lines that npm 10 removes again, which would only be noise in later diffs.
+
+## D35: Dependency alerts: node-forge, cross-spawn, minimatch and semver (2026-12-27)
+
+- **Why.** GitHub's Dependabot alerts are on now (they were off in D34) and listed four: `cross-spawn` (two, high), `node-forge` (low) and `minimatch` (low). `npm audit` also listed a critical `cross-spawn` advisory and a moderate `semver` one. Every fix is within the existing ranges, so only `package-lock.json` changed.
+- **node-forge 1.4.6, not the smallest fix.** It signs the passes. 1.4.4 already closes the alert, but 1.4.5 added a denial of service of its own, and 1.4.6 fixes that and several other security problems (node-forge's changelog). 1.4.6 came out the same day, so it was checked first: the npm package matches the `v1.4.6` tag on GitHub, and signing the same manifest through passkit-generator gives the same bytes as 1.4.3, with Apple's live certificates and with plain and encrypted keys.
+- **minimatch 11.0.10, the smallest fix.** Only ESLint's TypeScript parser uses it, and newer releases were coming out almost daily.
+- **cross-spawn 7.1.2, semver 7.8.6 and 6.3.2.** cross-spawn runs only with ESLint, and its problems only affect Windows. semver is used by lint tools and by `sharp`, which Next.js uses to resize images.
+- **Result.** `npm audit` reports no advisories, dev tools included.
