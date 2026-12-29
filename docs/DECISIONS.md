@@ -269,3 +269,10 @@ Apple's Add to Apple Wallet guidelines (checked 2026-10-03): use only Apple's ba
 - **minimatch 11.0.10, the smallest fix.** Only ESLint's TypeScript parser uses it, and newer releases were coming out almost daily.
 - **cross-spawn 7.1.2, semver 7.8.6 and 6.3.2.** cross-spawn runs only with ESLint, and its problems only affect Windows. semver is used by lint tools and by `sharp`, which Next.js uses to resize images.
 - **Result.** `npm audit` reports no advisories, dev tools included.
+
+## D36: node-forge 1.6.0 (2026-12-30)
+
+- **Why.** Dependabot listed two new `node-forge` alerts: `forge.http` ignored subjectAltName when it checked a host name (GHSA-9qhm-wq3j-j774, high), and name constraints weren't applied to SmtpUTF8Mailbox names (GHSA-8vcw-c7rf-mfwq, low). `npm audit` listed two more. 1.5.0 fixes all four. passkit-generator only uses node-forge to read the certificates, open the key and sign, so none of them affected the site. Only `package-lock.json` changed.
+- **1.6.0, not the smallest fix.** 1.5.0 still has three moderate security problems that 1.6.0 fixes. node-forge published them on 2026-12-29, so they would probably have been the next alerts. 1.6.0 was a day old, so it was checked first: the npm package matches the `v1.6.0` tag on GitHub, and signing the same pass gives the same bytes with 1.4.6, 1.5.0 and 1.6.0, also with the public certificates from a live pass.
+- **Stricter PEM files.** Files in the usual forms sign exactly as before: with Bag Attributes, CRLF line ends or blank lines at the end, and with plain or encrypted keys, from OpenSSL and from macOS. But since 1.5.0, node-forge refuses a file that has a damaged certificate or key next to a good one, where it used to skip the damaged one (it still skips one that is cut off at the very end of the file). The site's own check only reads the first one in each file, so it doesn't notice a damaged one after it: the site would offer Add to Apple Wallet and then fail to sign. If that happens, export the file again (SPEC §6). After an update like this, sign a pass on the live site right away.
+- **Result.** `npm audit` reports no advisories, dev tools included.
